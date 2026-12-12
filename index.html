@@ -129,6 +129,10 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .keep{display:flex;gap:8px;align-items:center;font-size:14px;color:#2c4357}
 .lmsg{color:#a3313a!important}
 .lbox .btn{justify-content:center}
+.zg h3{font-size:14.5px;color:var(--rom);margin:6px 0 0}.zg .n{font-size:13px;color:var(--muted)}.zg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zg ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.zg li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.zg .show{font-family:monospace;font-size:15px;word-break:break-all;background:#f6f8fb;border:1px solid var(--border);border-radius:8px;padding:8px 10px}.zg textarea{font-family:monospace;font-size:11px;min-height:90px}
+.zg .ok{color:#1d6b38;font-weight:700;font-size:13.5px}.zg .warn{background:#fdf0d9;color:#8a5508;padding:8px 10px;border-radius:8px;font-size:13px}
 .card{cursor:default}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}.ub{font-size:12px;font-weight:600;padding:2px 9px;border-radius:12px;border:1px solid var(--pc);color:var(--pt);background:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .lk.sm{padding:0 8px;background:#fff;border:1px solid #c8d6e5}
@@ -173,6 +177,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
     <div class="acct" id="acct" hidden>
       <b>Konto auf diesem Rechner</b>
       <small>Angemeldet auf diesem Gerät.</small>
+      <button class="btn" id="zgBtn" type="button">Passwort und Zugänge</button>
       <button class="btn" id="logoutBtn" type="button">Abmelden</button>
       <input id="acctName" hidden>
       <div style="text-align:right"><button class="btn small primary" id="acctOk" type="button">Schließen</button></div>
@@ -232,10 +237,53 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
       <li>Jede Spalte ist ein Status. Am Handy seitlich wischen.</li>
       <li>Karte antippen, um sie zu ändern oder zu löschen. Am PC Karten in eine andere Spalte ziehen.</li>
       <li>Rotes Datum: seit mehr als 7 Tagen keine Änderung.</li>
+      <li>Passwort ändern: oben rechts auf den Kreis, dann <b>Passwort und Zugänge</b>. Jede Person hat ein eigenes Passwort.</li>
     </ol>
     <p>Die Karten werden aus allen Projekten automatisch gepflegt.</p>
   </div>
   <div class="df"><div class="r"><button type="button" class="btn primary" id="hilfeZu">Schließen</button></div></div>
+</dialog>
+<dialog id="zgDlg">
+  <div class="dh">Passwort und Zugänge</div>
+  <div class="db zg">
+    <form id="zgLogin" class="row" method="post" action="#" autocomplete="on" style="display:grid;gap:8px">
+      <p class="n" style="margin:0">Zuerst mit deinem jetzigen Passwort entsperren.</p>
+      <input type="text" name="username" autocomplete="username" value="rom-entwicklungsstatus" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+      <input type="password" id="zgAlt" autocomplete="current-password" placeholder="Jetziges Passwort" aria-label="Jetziges Passwort" required>
+      <button class="btn primary" id="zgAltOk" type="submit">Entsperren</button>
+    </form>
+    <p class="msg" id="zgMsg" hidden role="alert" style="margin:0"></p>
+    <div id="zgMain" hidden style="display:grid;gap:10px">
+      <p class="ok" id="zgWer" role="status"></p>
+      <h3>Mein Passwort ändern</h3>
+      <form id="zgMein" method="post" action="#" autocomplete="on" style="display:grid;gap:8px">
+        <input type="text" name="username" autocomplete="username" value="rom-entwicklungsstatus" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+        <input type="text" id="zgMeinName" maxlength="30" placeholder="Dein Name, z. B. Stefan" aria-label="Dein Name" hidden>
+        <input type="password" id="zgNeu1" autocomplete="new-password" minlength="12" placeholder="Neues Passwort (mindestens 12 Zeichen)" aria-label="Neues Passwort" required>
+        <input type="password" id="zgNeu2" autocomplete="new-password" minlength="12" placeholder="Neues Passwort wiederholen" aria-label="Neues Passwort wiederholen" required>
+        <div class="row"><button class="btn" id="zgGen1" type="button">Passwort erzeugen</button><button class="btn primary" type="submit">Mein Passwort ändern</button></div>
+        <p class="show" id="zgShow1" hidden></p>
+      </form>
+      <h3>Zugänge</h3>
+      <ul id="zgListe"></ul>
+      <form id="zgSetzen" method="post" action="#" autocomplete="off" style="display:grid;gap:8px">
+        <p class="n" style="margin:0">Neuen Zugang anlegen oder das Passwort einer Person neu setzen (zum Beispiel ein Startpasswort, wenn jemand sein Passwort vergessen hat).</p>
+        <input type="text" id="zgName" maxlength="30" placeholder="Name, z. B. Muhammed" aria-label="Name" required>
+        <input type="text" id="zgPw" minlength="12" placeholder="Startpasswort" aria-label="Startpasswort" autocomplete="off" spellcheck="false" required>
+        <div class="row"><button class="btn" id="zgGen2" type="button">Startpasswort erzeugen</button><button class="btn" id="zgCopy2" type="button">Passwort kopieren</button><button class="btn primary" type="submit">Zugang setzen</button></div>
+        <div class="row"><button class="btn" id="zgNot" type="button">Notfallcode anlegen</button><span class="n">Ersatz für Zurücksetzen per E Mail. Einmal ausdrucken oder im Passwortmanager ablegen.</span></div>
+      </form>
+      <p class="warn">Entfernen und Passwortwechsel sperren niemanden sicher aus: alte Fassungen der Schlüsseldatei bleiben im GitHub Verlauf, und gemerkte Geräte bleiben angemeldet. Zum sicheren Aussperren den Schlüssel komplett erneuern (setup.html).</p>
+      <div id="zgSave" hidden style="display:grid;gap:8px">
+        <h3>Speichern</h3>
+        <p class="n" style="margin:0" id="zgOffen"></p>
+        <textarea id="zgOut" readonly aria-label="Neue Schlüsseldatei"></textarea>
+        <div class="row"><button class="btn primary" id="zgGh" type="button">Kopieren und GitHub öffnen</button><button class="btn" id="zgCp" type="button">Nur kopieren</button></div>
+        <p class="n" style="margin:0">Auf GitHub ins Textfeld klicken, alles markieren (Strg+A), einfügen (Strg+V), dann oben rechts <b>Commit changes</b> und nochmal <b>Commit changes</b>. Nach etwa einer Minute gilt die Änderung. Ohne GitHub Zugang den kopierten Text an Stefan schicken. Er enthält kein Passwort.</p>
+      </div>
+    </div>
+  </div>
+  <div class="df"><div class="r"><button type="button" class="btn primary" id="zgZumSpeichern" hidden>Zum Speichern</button><button type="button" class="btn" id="zgZu">Schließen</button></div></div>
 </dialog>
 <script src="crypto.js"></script>
 <script>
@@ -385,10 +433,42 @@ async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:
   rows=d.rows||[];FARBEN=d.farben||{};BOARD=/^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(d.board||"")?d.board:"";["edBtn","perBtn"].forEach(i=>{$(i).hidden=!BOARD;if(BOARD)$(i).href=BOARD});ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
 function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
 $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
-  try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();priv=await RC.unlock(keys,$("lPw").value);
+  try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();let hint="";try{hint=localStorage.getItem("romst_who")||""}catch(x){}const o=await RC.open(keys,$("lPw").value,hint);o.pk8.fill(0);priv=o.key;try{localStorage.setItem("romst_who",o.n)}catch(x){}
     if($("lKeep").checked)await idbSet(priv);$("lPw").value="";$("login").hidden=true;await load()}
-  catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":"Passwort stimmt nicht.");priv=null}
+  catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":String(x&&x.message)==="pub"?"Die Schlüsseldatei passt nicht zum Schlüssel. Bitte Stefan Bescheid geben.":"Passwort stimmt nicht.");priv=null}
   finally{const b=$("lBtn");if(b){b.disabled=false;b.textContent="Öffnen"}}};
+{const GH="https://github.com/stefanmikerevic7/rom-entwicklungsstatus/edit/main/keys.json",NM=/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\-]{1,29}$/;
+  let zk=null,zd=null,zme="",zn=0,zbusy=false;
+  const zrun=f=>async e=>{if(e)e.preventDefault();if(zbusy||!zk)return;zbusy=true;$("zgMain").style.opacity=".6";try{await f(e)}finally{zbusy=false;$("zgMain").style.opacity=""}};
+  const gen=(n,g)=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint32Array(n));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%g===g-1&&i<n-1)s+="."});return s};
+  const zmsg=t=>{$("zgMsg").textContent=t||"";$("zgMsg").hidden=!t;if(t)$("zgMsg").scrollIntoView({block:"nearest"})};
+  const zreset=()=>{if(zk)zk.fill(0);zk=null;zd=null;zme="";zn=0;["zgAlt","zgMeinName","zgNeu1","zgNeu2","zgName","zgPw","zgOut"].forEach(i=>$(i).value="");$("zgShow1").hidden=true;$("zgLogin").hidden=false;$("zgMain").hidden=true;$("zgSave").hidden=true;$("zgZumSpeichern").hidden=true;zmsg("")};
+  $("zgZumSpeichern").onclick=()=>$("zgSave").scrollIntoView({behavior:"smooth",block:"start"});
+  const zlist=()=>{$("zgListe").innerHTML=RC.entries(zd).map(e=>`<li><span>${esc(e.n)}${e.n===zme?" (du)":""}</span>${e.n===zme?"":`<button class="btn small" type="button" data-rm="${esc(e.n)}">Entfernen</button>`}</li>`).join("")};
+  const zchanged=t=>{zn++;zlist();$("zgOut").value=JSON.stringify(zd);$("zgSave").hidden=false;$("zgZumSpeichern").hidden=false;$("zgOffen").textContent=zn+(zn===1?" Änderung":" Änderungen")+" noch nicht gespeichert. Erst nach dem Speichern auf GitHub gilt sie.";zmsg("");$("zgWer").textContent=t};
+  $("zgBtn").onclick=()=>{$("acct").hidden=true;zreset();$("zgDlg").showModal();setTimeout(()=>$("zgAlt").focus(),50)};
+  $("zgDlg").addEventListener("close",zreset);
+  $("zgZu").onclick=()=>{if(zn&&!$("zgZu").dataset.arm){$("zgZu").dataset.arm=1;$("zgZu").textContent="Ungespeichert schließen?";setTimeout(()=>{delete $("zgZu").dataset.arm;$("zgZu").textContent="Schließen"},4000);return}delete $("zgZu").dataset.arm;$("zgZu").textContent="Schließen";$("zgDlg").close()};
+  $("zgLogin").onsubmit=async e=>{e.preventDefault();const b=$("zgAltOk");b.disabled=true;b.textContent="Prüfe …";zmsg("");
+    try{const k=await (await fetch("keys.json?ts="+Date.now(),{cache:"no-store"})).json();let hint="";try{hint=localStorage.getItem("romst_who")||""}catch(x){}
+      const o=await RC.open(k,$("zgAlt").value,hint);zk=o.pk8;zd=k;zme=o.n;$("zgAlt").value="";$("zgLogin").hidden=true;$("zgMain").hidden=false;$("zgWer").textContent="Entsperrt als: "+o.n;$("zgMeinName").hidden=o.n!=="Bisheriger Zugang";zlist()}
+    catch(x){$("zgMsg").textContent=String(x&&x.message)==="pub"?"Die Schlüsseldatei passt nicht zum Schlüssel. Bitte Stefan Bescheid geben.":"Passwort stimmt nicht.";$("zgMsg").hidden=false;$("zgMain").hidden=true;$("zgLogin").hidden=false}
+    finally{b.disabled=false;b.textContent="Entsperren"}};
+  $("zgGen1").onclick=()=>{const p=gen(24,6);$("zgNeu1").value=p;$("zgNeu2").value=p;$("zgShow1").textContent=p;$("zgShow1").hidden=false};
+  $("zgMein").onsubmit=zrun(async()=>{const a=$("zgNeu1").value,b=$("zgNeu2").value;if(a.length<12)return zmsg("Bitte mindestens 12 Zeichen.");if(a!==b)return zmsg("Die beiden Passwörter sind nicht gleich.");
+    let nm=zme;if(nm==="Bisheriger Zugang"){nm=$("zgMeinName").value.trim();if(!NM.test(nm))return zmsg("Bitte deinen Namen eingeben.");zd=RC.removeUser(await RC.setUser(zd,zk,nm,a),zme);$("zgMeinName").hidden=true}else zd=await RC.setUser(zd,zk,nm,a);
+    zme=nm;try{localStorage.setItem("romst_who",nm)}catch(x){}$("zgNeu1").value="";$("zgNeu2").value="";$("zgShow1").hidden=true;zchanged("Neues Passwort für "+nm+" erzeugt. Jetzt unten speichern. Bis dahin gilt das alte Passwort.")});
+  $("zgGen2").onclick=()=>{$("zgPw").value=gen(24,6)};
+  $("zgCopy2").onclick=async()=>{try{await navigator.clipboard.writeText($("zgPw").value);zmsg("")}catch(x){$("zgPw").select()}};
+  $("zgSetzen").onsubmit=zrun(async()=>{const n=$("zgName").value.trim(),p=$("zgPw").value;if(!NM.test(n))return zmsg("Name: nur Buchstaben, Leerzeichen, Punkt, Bindestrich, 2 bis 30 Zeichen.");if(p.length<12)return zmsg("Startpasswort: mindestens 12 Zeichen.");
+    const neu=!RC.entries(zd).some(x=>x.n.toLowerCase()===n.toLowerCase());zd=await RC.setUser(zd,zk,n,p);if(n.toLowerCase()===zme.toLowerCase())zme=n;$("zgName").value="";zchanged((neu?"Zugang für ":"Neues Passwort für ")+n+" erzeugt. Das Startpasswort steht noch im Feld, bitte weitergeben und danach unten speichern.")});
+  $("zgNot").onclick=zrun(async()=>{const c=gen(32,4);zd=await RC.setUser(zd,zk,"Notfallcode",c);$("zgName").value="Notfallcode";$("zgPw").value=c;zchanged("Notfallcode erzeugt. Er steht im Feld Startpasswort. Jetzt notieren, er wird nicht noch einmal angezeigt.")});
+  $("zgListe").onclick=async e=>{const b=e.target.closest("[data-rm]");if(!b)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Wirklich entfernen?";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Entfernen"}},4000);return}
+    if(zbusy)return;try{const n=b.dataset.rm;zd=RC.removeUser(zd,n);zchanged("Zugang "+n+" entfernt. Jetzt unten speichern.")}catch(x){zmsg("Der letzte Zugang kann nicht entfernt werden.")}};
+  const zcopy=async p=>{try{await (p||navigator.clipboard.writeText($("zgOut").value));return true}catch(x){$("zgOut").select();zmsg("Kopieren nicht möglich. Bitte markierten Text von Hand kopieren.");return false}};
+  $("zgCp").onclick=async()=>{if(await zcopy())$("zgOffen").textContent="Kopiert. Jetzt auf GitHub einfügen oder an Stefan schicken."};
+  $("zgGh").onclick=async()=>{let p;try{p=navigator.clipboard.writeText($("zgOut").value)}catch(x){p=Promise.reject(x)}window.open(GH,"_blank","noopener");if(await zcopy(p))$("zgOffen").textContent="Kopiert. GitHub ist geöffnet: alles markieren, einfügen, Commit changes."};
+}
 $("logoutBtn").onclick=async()=>{await idbSet(null);priv=null;rows=[];ready=false;render();$("acct").hidden=true;showLogin("Abgemeldet.")};
 (async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){if(e==="key")return relog();priv=null;showLogin("Daten konnten nicht geladen werden.")}})();
 const relog=async()=>{await idbSet(null);priv=null;keys=null;rows=[];ready=false;render();showLogin("Das Passwort wurde geändert. Bitte mit dem neuen Passwort anmelden.")};
