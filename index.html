@@ -322,7 +322,7 @@ function pCol(n){const k=pKey(n);if(FARBEN[k])return FARBEN[k];if(PDEF[k])return
 function av(n){return`<span class="av" style="background:${pCol(n)}">${esc(ini(n))}</span>`}
 
 const safe=u=>{u=String(u||"");return /^(apps|docs|pakete)\/[A-Za-z0-9_.\-]+$/.test(u)||/^https:\/\//.test(u)?u:""};
-const APPRE=/^https:\/\/bim-team-rom\.github\.io\/rom-entwicklungsstatus\/#app=(apps\/[A-Za-z0-9_\-\/]+\.enc\.json)$/;
+const APPRE=/^https:\/\/stefanmikerevic7\.github\.io\/rom-entwicklungsstatus\/#app=(apps\/[A-Za-z0-9_\-\/]+\.enc\.json)$/;
 function lnk(r){return (Array.isArray(r.links)?r.links:[]).filter(l=>l&&/^https:\/\//.test(String(l.u||"")))}
 function lkV(r){const a=lnk(r).map(l=>{const m=String(l.u).match(APPRE);return`<span class="lkg"><a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener">${ICO_OPEN}${esc(l.t||"Öffnen")}</a>`+(m?`<a class="lk sm" href="#" data-get="${esc(m[1])}" title="Herunterladen" aria-label="${esc((l.t||"Datei")+" herunterladen")}">${ICO_DL}</a>`:"")+"</span>"});
   return a.length?`<div class="lks">${a.join("")}</div>`:""}
