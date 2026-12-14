@@ -315,12 +315,11 @@ const fmt=d=>{const p=String(d||"").slice(0,10).split("-");return p.length===3?`
 const alt=d=>{const t=Date.parse(String(d).slice(0,10));return !isNaN(t)&&Date.now()-t>7*864e5};
 const ini=w=>String(w||"?").split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"?";
 let FARBEN={},BOARD="";
-const PDEF={stefan:"#0070c0","stefan mikerevic":"#0070c0",claude:"#d9772b"};
+const PDEF={stefan:"#0070c0","stefan mikerevic":"#0070c0"};
 const PPAL=["#16795f","#6a4fa3","#c0393f","#00707f","#a15c00","#3d5a80","#8a3b8f","#5c7f1e"];
 const pKey=n=>String(n||"").trim().toLowerCase();
-function pCol(n){const k=pKey(n);if(FARBEN[k])return FARBEN[k];if(PDEF[k])return PDEF[k];if(k.includes("claude"))return PDEF.claude;if(k.startsWith("stefan"))return PDEF.stefan;if(!k)return "#8a9bb0";let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PPAL[h%PPAL.length]}
-const SPARK='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="#fff" d="M12 1.5l1.9 6.4 6.5-2.2-4.3 5.3 6.4 2.1-6.7.9 2.6 6.3-5.4-4.1-2.4 6.3-1.2-6.6-5.7 3.7 3.1-6-6.7-.6 6.2-2.6-4.6-5 6.6 1.6z"/></svg>';
-function av(n){const k=pKey(n);return`<span class="av" style="background:${pCol(n)}">${k.includes("claude")?SPARK:esc(ini(n))}</span>`}
+function pCol(n){const k=pKey(n);if(FARBEN[k])return FARBEN[k];if(PDEF[k])return PDEF[k];if(k.startsWith("stefan"))return PDEF.stefan;if(!k)return "#8a9bb0";let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PPAL[h%PPAL.length]}
+function av(n){return`<span class="av" style="background:${pCol(n)}">${esc(ini(n))}</span>`}
 
 const safe=u=>{u=String(u||"");return /^(apps|docs|pakete)\/[A-Za-z0-9_.\-]+$/.test(u)||/^https:\/\//.test(u)?u:""};
 const APPRE=/^https:\/\/bim-team-rom\.github\.io\/rom-entwicklungsstatus\/#app=(apps\/[A-Za-z0-9_\-\/]+\.enc\.json)$/;
@@ -430,7 +429,7 @@ async function openApp(){$("sub").textContent="App wird geladen und entschlüsse
   const bl=d.mime==="text/markdown"?new Blob([atob(d.b64)],{type:"text/plain;charset=utf-8"}):toBlob(d);if(d.mime==="text/markdown"){const t=new TextDecoder().decode(Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0)));document.open();document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(d.file||d.name)+"</title><pre style='white-space:pre-wrap;font:15px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px'>"+esc(t)+"</pre>");document.close();return}
   const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=d.file||d.name||"datei";document.body.appendChild(a);a.click();$("sub").textContent="Download gestartet: "+(d.file||d.name)+". Falls nichts passiert, Seite neu laden.";setTimeout(()=>a.remove(),4000)}
 async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const box=await r.json();let d;try{d=await RC.decrypt(priv,box)}catch(e){throw "key"}
-  rows=d.rows||[];FARBEN=d.farben||{};BOARD=/^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(d.board||"")?d.board:"";["edBtn","perBtn"].forEach(i=>{$(i).hidden=!BOARD;if(BOARD)$(i).href=BOARD});ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
+  rows=d.rows||[];FARBEN=d.farben||{};BOARD=/^https:\/\/[A-Za-z0-9.\-]+\/[A-Za-z0-9_\-\/]+$/.test(d.board||"")?d.board:"";["edBtn","perBtn"].forEach(i=>{$(i).hidden=!BOARD;if(BOARD)$(i).href=BOARD});ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
 function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
 $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
   try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();let hint="";try{hint=localStorage.getItem("romst_who")||""}catch(x){}const o=await RC.open(keys,$("lPw").value,hint);o.pk8.fill(0);priv=o.key;try{localStorage.setItem("romst_who",o.n)}catch(x){}
