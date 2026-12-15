@@ -146,6 +146,24 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .drawer .lst{padding:14px 16px;overflow:auto;display:grid;gap:10px}
 .it{border:1px solid var(--line);border-left:4px solid var(--pc,#0070c0);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
 .it b{font-size:14px;color:#10263a}.it small{color:#5b6f82}.it .lks{margin:0}
+.ket{display:inline-flex;align-items:flex-start;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:12px;background:#eef2f6;color:#2c4357;max-width:100%;line-height:1.35}
+.ket svg{flex:none;margin-top:1px}
+.ket.an{background:#fdf0d9;color:#8a5508}
+.ket svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.deps{display:grid;gap:6px}
+.chain{display:grid;gap:4px}
+.mini{display:flex;border:1px solid #dbe4ed;border-left:4px solid var(--c);border-radius:8px;background:#fff;overflow:hidden}
+.mini .mt{flex:1;display:grid;gap:1px;padding:7px 10px;text-align:left;font-size:13.5px}
+.mini button.mt:hover b{text-decoration:underline;color:#0070c0}
+.mini small{font-size:12px;color:#5b6f82}
+.mini.cur{background:#eef3f8;border-style:dashed;border-left-style:solid}
+.arr{display:flex;justify-content:center;color:#5b6f82}.arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.verl{border:1px solid #e3e9ef;border-radius:8px;background:#fff}
+.verl summary{cursor:pointer;padding:9px 12px;font-size:13px;font-weight:700;color:#5b6f82}
+.vl{display:grid;gap:8px;padding:0 12px 12px;max-height:280px;overflow:auto}
+.vi{border-left:3px solid #e3e9ef;padding:2px 0 2px 10px;display:grid;gap:2px;font-size:13px}
+.vh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vh span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#2c4357}.vh span i{width:8px;height:8px;border-radius:50%;background:var(--c)}.vh small{color:#5b6f82}
+.vi .vn{color:#5b6f82}.vi .vn::before{content:"→ ";font-weight:700}
 .det p{margin:0}.det .k{font-size:12px;color:#5b6f82;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .card{cursor:pointer}
 .av svg{display:block}
@@ -333,6 +351,20 @@ function lk(r){const a=[];const h=safe(r.html),z=safe(r.paket);
   return a.length?`<div class="lks">${a.join("")}</div>`:""}
 const ICO_OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const ICO_DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const ICO_KET='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+const deps=r=>(Array.isArray(r&&r.haengtAn)?r.haengtAn:[]).filter(x=>typeof x==="string"&&x);
+const byId=id=>rows.find(r=>r.id===id);
+const blockt=r=>rows.filter(x=>x.id!==r.id&&deps(x).includes(r.id));
+const tOf=id=>{const r=byId(id);return r?(r.titel||id):id+" (fehlt)"};
+function kette(r){const a=deps(r).filter(id=>{const x=byId(id);return !x||stOf(x)!=="erledigt"}),b=blockt(r);if(!a.length&&!b.length)return"";
+  const t=[a.length?"Hängt an: "+a.map(tOf).join(", "):"",b.length?"Blockiert: "+b.map(x=>x.titel).join(", "):""].filter(Boolean).join(" | ");
+  return`<span class="ket${a.length?" an":""}" title="${esc(t)}">${ICO_KET}<span>${esc(a.length?"hängt an: "+a.map(tOf).join(", "):"blockiert: "+b.map(x=>x.titel).join(", "))}</span></span>`}
+const ARR='<div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>';
+function mini(x,cur){const s=SM[stOf(x)]||ST[0];const inner=`<b>${esc(x.titel||x.id)}</b><small>${esc(s.n)}${x.wer?", "+esc(x.wer):""}${cur?" (diese Karte)":""}</small>`;return`<div class="mini${cur?" cur":""}" style="--c:${s.c}">${cur?`<span class="mt">${inner}</span>`:`<button type="button" class="mt" data-go="${esc(x.id)}">${inner}</button>`}</div>`}
+function depsDet(r){const a=deps(r).map(id=>byId(id)||{id,titel:id+" (fehlt)",status:"planung"}),b=blockt(r);if(!a.length&&!b.length)return"";
+  return`<div class="deps"><div class="k">Ablauf</div><div class="chain">${a.length?a.map(x=>mini(x,false)).join("")+ARR:""}${mini(r,true)}${b.length?ARR+b.map(x=>mini(x,false)).join(""):""}</div></div>`}
+const verl=r=>(Array.isArray(r&&r.verlauf)?r.verlauf:[]).filter(v=>v&&typeof v==="object");
+function verlDet(r){const v=verl(r);if(!v.length)return"";return`<details class="verl"><summary>Verlauf (${v.length})</summary><div class="vl">${v.map(x=>{const s=SM[ALIAS[x.status]||x.status];return`<div class="vi"><div class="vh"><b>${esc(fmt(x.d)||"ohne Datum")}</b>${s?`<span style="--c:${s.c}"><i></i>${esc(s.n)}</span>`:""}${x.wer?`<small>${esc(x.wer)}</small>`:""}</div>${x.stand?`<p>${esc(x.stand)}</p>`:""}${x.naechster?`<p class="vn">${esc(x.naechster)}</p>`:""}</div>`}).join("")}</div></details>`}
 function render(){
   const pjs=[...new Set(rows.map(pjName))].sort((a,b)=>a.localeCompare(b,"de"));
   if(pj&&!pjs.includes(pj))pj="";
@@ -350,7 +382,7 @@ function render(){
     return`<section class="col${s.k==="erledigt"?" done":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
       <div class="colh"><span class="dot"></span>${s.n}<span class="n">${a.length}</span></div>
       ${a.map(r=>{const c=pcol[pjName(r)];return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
-        <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub">${esc(r.bereich)}</span>`:""}</div>
+        <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub">${esc(r.bereich)}</span>`:""}${kette(r)}</div>
         <h3>${hl(r.titel)}</h3>
         ${r.stand?`<p>${hl(r.stand)}</p>`:""}
         ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${hl(r.naechster)}</div>`:""}
@@ -380,8 +412,8 @@ $("board").onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest(".lk")){const c=e
 function openDet(r){if(!r)return;const c=colOf(pjName(r),0);const st=ST.find(x=>x.k===stOf(r));$("detT").textContent=r.titel||"Karte";
   $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}">${esc(r.bereich)}</span>`:""}</div>
   <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand</div><p>${esc(r.stand)}</p></div>`:""}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
-  <div><div class="k">Wer ist dran</div><p class="who">${av(r.wer)}${esc(r.wer||"offen")}</p></div><div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
-$("detX").onclick=()=>$("det").close();$("detB").onclick=e=>{const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
+  <div><div class="k">Wer ist dran</div><p class="who">${av(r.wer)}${esc(r.wer||"offen")}</p></div><div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${depsDet(r)}${verlDet(r)}${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
+$("detX").onclick=()=>$("det").close();$("detB").onclick=e=>{const o=e.target.closest("[data-go]");if(o){const x=byId(o.dataset.go);if(x){$("det").close();openDet(x)}return}const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
 function fillDrawer(){const c=pj?colOf(pj,0):["#003463"];$("drawer").style.setProperty("--pc",c[0]);$("drT").textContent="Apps und Unterlagen: "+(pj||"Alle");
   const it=rows.filter(r=>(!pj||pjName(r)===pj)&&lnk(r).length).sort((a,b)=>String(b.geaendert).localeCompare(String(a.geaendert)));
   $("drL").innerHTML=it.map(r=>`<div class="it"><b>${esc(r.titel)}</b><small>${esc(r.bereich?r.bereich+", ":"")}Stand ${esc(fmt(r.geaendert))}</small>${lkV(r)}</div>`).join("")||"<p>Keine Apps hinterlegt.</p>"}
