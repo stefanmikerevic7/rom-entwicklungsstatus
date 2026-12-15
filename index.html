@@ -187,6 +187,9 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .dfil .sel{min-height:34px;font-size:13px;padding:0 8px}
 #dRange{display:inline-flex;align-items:center;gap:6px}#dRange[hidden]{display:none}
 @media (max-width:760px){.frow{flex-direction:column;padding-right:0}.frow .pleg{width:100%}.dfil{padding:0 16px 12px;margin-top:0;flex-wrap:wrap}}
+.card .cv{margin-top:2px;border-top:1px dashed var(--line);padding-top:4px}
+.card .cv summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);list-style-position:inside}
+.card .cv .vl{padding:6px 0 0;max-height:240px}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -279,6 +282,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
       <li>Jede Spalte ist ein Status. Am Handy seitlich wischen. Spaltenkopf antippen klappt die Spalte auf oder zu, das bleibt gespeichert.</li>
       <li>Überblick: oben "Überblick" wählen. Je Projekt und Thema eine Hauptkachel mit der Zahl der Karten je Status. Sie steht in der Spalte ihres dringendsten Teils (wartet auf BIM Team, in Arbeit, Prüfung, Planung, pausiert), erledigt erst, wenn alles erledigt ist. Kachel antippen springt in das Projekt und wählt das Thema, "← Überblick" geht zurück.</li>
       <li>Themen: Ist ein Projekt gewählt, erscheint darunter die Zeile Themen. Themen sind mehrfach wählbar, "Alle Themen" setzt zurück.</li>
+      <li>Stand und Verlauf: Stand ist nur der aktuelle Stand in einem Satz. Ältere Stände stehen im Verlauf, auf der Karte und in der Ansicht per Klick aufklappen.</li>
       <li>Aufbau: Projekt, darin Thema, darin Modul. Thema und Modul stehen auf jeder Karte.</li>
       <li>Mehrfachauswahl: Projekte und Personen per Klick dazu wählen, erneuter Klick wählt ab. "Alle" und "Überblick" gelten einzeln. Die Auswahl bleibt gespeichert.</li>
       <li>Datum: rechts neben den Personen nach letzter Änderung filtern (letzte 7 Tage, älter als 7 Tage, älter als 1 Monat oder Zeitraum von bis). Kombinierbar mit Projekt und Person. Rotes Datum heißt: offen und seit über 7 Tagen nicht geändert.</li>
@@ -450,6 +454,7 @@ function render(){
         <h3>${hl(r.titel)}</h3>
         ${r.stand?`<p>${hl(r.stand)}</p>`:""}
         ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${hl(r.naechster)}</div>`:""}
+        ${verlDet(r).replace('<details class="verl">','<details class="cv">')}
         ${r.hinweis?`<div class="hw" title="Hinweis aus der Regelprüfung">${esc(r.hinweis)}</div>`:""}
         ${lkV(r)}
         <div class="cf"><span class="who">${avs(w)}<span class="wn">${esc(w.join(", ")||"offen")}</span></span><span class="${alt(r.geaendert)&&!["erledigt","pausiert"].includes(s.k)?"alt":""}">${fmt(r.geaendert)}</span></div>
@@ -491,12 +496,12 @@ $("board").onclick=async e=>{const d=e.target.closest("[data-dl]");if(d){e.preve
     try{const dl=null;if(!dl)throw 0;d.lastChild.textContent="Wird geladen …";const bl=await (await fetch(u)).blob();await dl.save({filename:u.split("/").pop(),data:bl})}
     catch(x){d.lastChild.textContent="Laden nicht möglich";setTimeout(()=>d.lastChild.textContent=lbl,3000);return}d.lastChild.textContent=lbl;return}
   const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g);return}
-  if(e.target.closest(".lk"))return;const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
-$("board").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const ch=e.target.closest(".colh");if(ch){e.preventDefault();togZu(ch.parentElement.dataset.s);return}}if(e.key==="Enter"&&!e.target.closest(".lk")){const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
+  if(e.target.closest(".lk")||e.target.closest(".cv"))return;const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
+$("board").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const ch=e.target.closest(".colh");if(ch){e.preventDefault();togZu(ch.parentElement.dataset.s);return}}if(e.key==="Enter"&&!e.target.closest(".lk")&&!e.target.closest(".cv")){const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
 function openDet(r){if(!r)return;const c=colOf(pjName(r),0);const st=ST.find(x=>x.k===stOf(r));$("detT").textContent=r.titel||"Karte";
   $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.thema||r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}" title="Thema › Modul">${esc([String(r.thema||"").trim(),String(r.bereich||"").trim()].filter(Boolean).join(" › "))}</span>`:""}</div>
-  <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand</div><p>${esc(r.stand)}</p></div>`:""}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
-  <div><div class="k">Wer ist dran</div><p class="who">${avs(wers(r))}${esc(wers(r).join(", ")||"offen")}</p></div>${r.thema?`<div><div class="k">Thema</div><p>${esc(r.thema)}</p></div>`:""}${r.bereich?`<div><div class="k">Modul</div><p>${esc(r.bereich)}</p></div>`:""}<div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${depsDet(r)}${verlDet(r)}${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
+  <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand jetzt</div><p>${esc(r.stand)}</p></div>`:""}${verlDet(r)}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
+  <div><div class="k">Wer ist dran</div><p class="who">${avs(wers(r))}${esc(wers(r).join(", ")||"offen")}</p></div>${r.thema?`<div><div class="k">Thema</div><p>${esc(r.thema)}</p></div>`:""}${r.bereich?`<div><div class="k">Modul</div><p>${esc(r.bereich)}</p></div>`:""}<div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${depsDet(r)}${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens am nächsten Morgen.</p></div>`:""}`;$("det").showModal()}
 $("detX").onclick=()=>$("det").close();$("detB").onclick=e=>{const o=e.target.closest("[data-go]");if(o){const x=byId(o.dataset.go);if(x){$("det").close();openDet(x)}return}const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
 function fillDrawer(){const c=PJ.length?colOf(PJ[0],0):["#003463"];$("drawer").style.setProperty("--pc",c[0]);$("drT").textContent="Apps und Unterlagen: "+(PJ.length?PJ.join(" + "):"Alle");
   const it=rows.filter(r=>(!PJ.length||PJ.includes(pjName(r)))&&lnk(r).length).sort((a,b)=>String(b.geaendert).localeCompare(String(a.geaendert)));
