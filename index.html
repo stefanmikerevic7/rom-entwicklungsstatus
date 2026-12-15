@@ -242,6 +242,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
     </div>
   </div>
   <div class="legend" id="legend" role="group" aria-label="Projekte wählen"></div>
+  <div class="legend pleg" id="tLegend" role="group" aria-label="Thema wählen" hidden></div>
   <div class="frow"><div class="legend pleg" id="pLegend" role="group" aria-label="Person wählen"></div>
   <div class="dfil" role="group" aria-label="Nach Datum filtern"><label for="dSel">Letzte Änderung</label><select id="dSel" class="sel"><option value="">alle</option><option value="n7">letzte 7 Tage</option><option value="a7">älter als 7 Tage</option><option value="a30">älter als 1 Monat</option><option value="r">Zeitraum …</option></select><span id="dRange" hidden><input type="date" id="dVon" class="sel" aria-label="Geändert ab"> bis <input type="date" id="dBis" class="sel" aria-label="Geändert bis"></span></div></div>
   <div class="thbar" id="thBar" hidden><button class="btn" id="thBack" type="button">← Überblick</button><b id="thName"></b></div>
@@ -276,7 +277,8 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
     <ol>
       <li>Oben rechts ein Projekt wählen oder alle anzeigen.</li>
       <li>Jede Spalte ist ein Status. Am Handy seitlich wischen. Spaltenkopf antippen klappt die Spalte auf oder zu, das bleibt gespeichert.</li>
-      <li>Überblick: oben "Überblick" wählen. Je Projekt und Thema eine Hauptkachel mit der Zahl der Karten je Status. Sie steht in der Spalte ihres dringendsten Teils (wartet auf BIM Team, in Arbeit, Prüfung, Planung, pausiert), erledigt erst, wenn alles erledigt ist. Kachel antippen zeigt die Einzelkarten, "← Überblick" geht zurück.</li>
+      <li>Überblick: oben "Überblick" wählen. Je Projekt und Thema eine Hauptkachel mit der Zahl der Karten je Status. Sie steht in der Spalte ihres dringendsten Teils (wartet auf BIM Team, in Arbeit, Prüfung, Planung, pausiert), erledigt erst, wenn alles erledigt ist. Kachel antippen springt in das Projekt und wählt das Thema, "← Überblick" geht zurück.</li>
+      <li>Themen: Ist ein Projekt gewählt, erscheint darunter die Zeile Themen. Themen sind mehrfach wählbar, "Alle Themen" setzt zurück.</li>
       <li>Aufbau: Projekt, darin Thema, darin Modul. Thema und Modul stehen auf jeder Karte.</li>
       <li>Mehrfachauswahl: Projekte und Personen per Klick dazu wählen, erneuter Klick wählt ab. "Alle" und "Überblick" gelten einzeln. Die Auswahl bleibt gespeichert.</li>
       <li>Datum: rechts neben den Personen nach letzter Änderung filtern (letzte 7 Tage, älter als 7 Tage, älter als 1 Monat oder Zeitraum von bis). Kombinierbar mit Projekt und Person. Rotes Datum heißt: offen und seit über 7 Tagen nicht geändert.</li>
@@ -359,7 +361,10 @@ let PJ=[];try{const v=localStorage.getItem("romst_pj")||"";if(v.startsWith("["))
 const UB="__ub";let ZU=[];try{ZU=JSON.parse(localStorage.getItem("romst_zu")||"[]");if(!Array.isArray(ZU))ZU=[]}catch(e){ZU=[]}
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function togZu(s){ZU=ZU.includes(s)?ZU.filter(x=>x!==s):[...ZU,s];try{localStorage.setItem("romst_zu",JSON.stringify(ZU))}catch(x){}render()}
-let th="",PP=[];try{const v=localStorage.getItem("romst_pp")||"";if(v.startsWith("[")){const a=JSON.parse(v);PP=Array.isArray(a)?a.filter(x=>typeof x==="string"):[]}else if(v)PP=[v]}catch(e){PP=[]}
+let th="",fromUb=false,TH=[];try{const v=JSON.parse(localStorage.getItem("romst_th")||"[]");TH=Array.isArray(v)?v.filter(x=>typeof x==="string"):[]}catch(e){TH=[]}
+const saveTh=()=>{try{localStorage.setItem("romst_th",JSON.stringify(TH))}catch(x){}};
+function goTile(k){const i=k.indexOf(" › ");if(i<1)return;pj="";PJ=[k.slice(0,i)];TH=[k.slice(i+3)];fromUb=true;savePj();saveTh();render();$("board").scrollLeft=0;window.scrollTo(0,0)}
+let PP=[];try{const v=localStorage.getItem("romst_pp")||"";if(v.startsWith("[")){const a=JSON.parse(v);PP=Array.isArray(a)?a.filter(x=>typeof x==="string"):[]}else if(v)PP=[v]}catch(e){PP=[]}
 const savePj=()=>{try{localStorage.setItem("romst_pj",pj===UB?UB:JSON.stringify(PJ))}catch(x){}},savePp=()=>{try{localStorage.setItem("romst_pp",JSON.stringify(PP))}catch(x){}};
 const pjName=r=>r.projekt||"Ohne Projekt";
 const wers=r=>String(r&&r.wer||"").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/i).map(s=>s.trim()).filter(Boolean);
@@ -411,19 +416,22 @@ function verlDet(r){const v=verl(r);if(!v.length)return"";return`<details class=
 function render(){
   const pjs=[...new Set(rows.map(pjName))].sort((a,b)=>a.localeCompare(b,"de"));
   if(ready&&PJ.some(p=>!pjs.includes(p))){PJ=PJ.filter(p=>pjs.includes(p));savePj()}
-  if(pj!==UB)th="";
   const pcol=Object.fromEntries(pjs.map((p,i)=>[p,colOf(p,i)]));
   $("legend").innerHTML=`<button class="lg${pj||PJ.length?"":" on"}" type="button" data-p="" aria-pressed="${!pj&&!PJ.length}">Alle</button><button class="lg${pj===UB?" on":""}" type="button" data-p="${UB}" aria-pressed="${pj===UB}">Überblick</button>`+pjs.map(p=>{const c=pcol[p],on=pj!==UB&&PJ.includes(p);return`<button class="lg${on?" on":""}" type="button" data-p="${esc(p)}" aria-pressed="${on}" title="${on?"Abwählen":"Dazu wählen"}" style="--lc:${c[0]};--lb:${c[1]};--lt:${c[2]}"><i></i>${esc(p)}</button>`}).join("");
   $("pjSel").innerHTML=`<option value="">Alle Projekte (${pjs.length})</option><option value="${UB}"${pj===UB?" selected":""}>Überblick</option>`+(pj!==UB&&PJ.length>1?`<option value="__mehr" selected disabled>${PJ.length} Projekte gewählt</option>`:"")+pjs.map(p=>`<option value="${esc(p)}"${pj!==UB&&PJ.length===1&&PJ[0]===p?" selected":""}>${esc(p)}</option>`).join("");
   $("pjListe").innerHTML=pjs.map(p=>`<option value="${esc(p)}">`).join("");
-  const ubm=pj===UB&&!q,tiles=ubm&&!th;
-  $("pageTitle").textContent=pj===UB?(th?"Überblick: "+th:"Überblick"):(PJ.length?PJ.join(" + "):"Alle Projekte");
+  const ubm=pj===UB&&!q,tiles=ubm;
+  $("pageTitle").textContent=pj===UB?"Überblick":(PJ.length?PJ.join(" + "):"Alle Projekte")+(TH.length?" › "+TH.join(", "):"");
+  const thAll=[...new Set(rows.filter(r=>PJ.includes(pjName(r))).map(thOf))].sort((a,b)=>a.localeCompare(b,"de"));
+  if(ready&&TH.some(t=>!thAll.includes(t))){TH=TH.filter(t=>thAll.includes(t));saveTh()}
+  const thZ=pj!==UB&&PJ.length>0&&!q;$("tLegend").hidden=!thZ;
+  if(thZ)$("tLegend").innerHTML=`<b>Themen</b><button class="pl${TH.length?"":" on"}" type="button" data-t="" aria-pressed="${!TH.length}">Alle Themen</button>`+thAll.map(t=>`<button class="pl${TH.includes(t)?" on":""}" type="button" data-t="${esc(t)}" aria-pressed="${TH.includes(t)}" title="${TH.includes(t)?"Abwählen":"Dazu wählen"}">${esc(t)}</button>`).join("");
   {const n=pj!==UB&&PJ.length?rows.filter(r=>PJ.includes(pjName(r))).reduce((k,r)=>k+lnk(r).length,0):0;const lg=$("legend");if(pj!==UB&&PJ.length&&n){const c=pcol[PJ[0]]||PC[0];lg.insertAdjacentHTML("beforeend",`<button class="appsBtn" id="appsBtn" type="button" style="--pc:${c[0]}">${ICO_OPEN}Apps und Unterlagen (${n})</button>`)}if($("drawer").classList.contains("on"))fillDrawer()}
-  const base=rows.filter(r=>q?hit(r):(pj===UB||!PJ.length||PJ.includes(pjName(r)))&&(!ubm||!th||tKey(r)===th));
+  const base=rows.filter(r=>q?hit(r):(pj===UB||!PJ.length||PJ.includes(pjName(r)))&&(pj===UB||!PJ.length||!TH.length||TH.includes(thOf(r))));
   const pm=new Map();base.forEach(r=>wers(r).forEach(n=>{if(!pm.has(pKey(n)))pm.set(pKey(n),n)}));
   PP.forEach(k=>{if(!pm.has(k))pm.set(k,k)});
   $("pLegend").innerHTML=`<b>Personen</b><button class="pl${PP.length?"":" on"}" type="button" data-pp="" aria-pressed="${!PP.length}">Alle Personen</button>`+[...pm].sort((a,b)=>a[1].localeCompare(b[1],"de")).map(([k2,n])=>`<button class="pl${PP.includes(k2)?" on":""}" type="button" data-pp="${esc(k2)}" aria-pressed="${PP.includes(k2)}" title="${PP.includes(k2)?"Abwählen":"Dazu wählen"}">${av(n)}${esc(n)}</button>`).join("");
-  $("thBar").hidden=!(ubm&&th);$("thName").textContent=th;
+  $("thBar").hidden=!(fromUb&&pj!==UB&&!q);$("thName").textContent=PJ.join(" + ")+(TH.length?" › "+TH.join(", "):"");
   const vis=base.filter(r=>hatP(r)&&dOk(r));
   $("dSel").value=DF.m;$("dRange").hidden=DF.m!=="r";$("dVon").value=DF.v;$("dBis").value=DF.b;
   const dn=DF.m==="r"?` (geändert ${DF.v?"ab "+fmt(DF.v):""}${DF.v&&DF.b?" ":""}${DF.b?"bis "+fmt(DF.b):""})`:DF.m?` (${DLBL[DF.m]})`:"";
@@ -468,8 +476,9 @@ $("pLegend").onclick=e=>{const b=e.target.closest(".pl");if(!b)return;const k=b.
 const saveDf=()=>{try{localStorage.setItem("romst_df",JSON.stringify(DF))}catch(x){}};
 $("dSel").onchange=e=>{DF.m=e.target.value;if(DF.m!=="r"){DF.v="";DF.b=""}saveDf();render()};
 $("dVon").onchange=e=>{DF.v=e.target.value;saveDf();render()};$("dBis").onchange=e=>{DF.b=e.target.value;saveDf();render()};
-$("thBack").onclick=()=>{th="";render()};
-$("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;const v=b.dataset.p;if(!v){pj="";PJ=[]}else if(v===UB){pj=UB;PJ=[]}else{if(pj===UB)PJ=[];pj="";PJ=PJ.includes(v)?PJ.filter(x=>x!==v):[...PJ,v]}th="";savePj();render()};
+$("thBack").onclick=()=>{pj=UB;PJ=[];TH=[];fromUb=false;savePj();saveTh();render()};
+$("tLegend").onclick=e=>{const b=e.target.closest(".pl");if(!b)return;const t=b.dataset.t;TH=!t?[]:TH.includes(t)?TH.filter(x=>x!==t):[...TH,t];saveTh();render()};
+$("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;const v=b.dataset.p;if(!v){pj="";PJ=[];TH=[];fromUb=false;saveTh()}else if(v===UB){pj=UB;PJ=[];TH=[];fromUb=false;saveTh()}else{if(pj===UB)PJ=[];pj="";PJ=PJ.includes(v)?PJ.filter(x=>x!==v):[...PJ,v]}th="";savePj();render()};
 $("board").addEventListener("scroll",()=>{const b=$("board"),w=b.querySelector(".col")?.offsetWidth||1,i=Math.round(b.scrollLeft/(w+10));[...$("dots").children].forEach((d,j)=>d.className=j===i?"on":"")},{passive:true});
 $("fStatus").innerHTML=ST.map(s=>`<option value="${s.k}">${s.n}</option>`).join("");
 function openDlg(r,st){editId=r?r.id:null;$("dlgT").textContent=r?"Karte ändern":"Neue Karte";
@@ -482,8 +491,8 @@ $("board").onclick=async e=>{const d=e.target.closest("[data-dl]");if(d){e.preve
     try{const dl=null;if(!dl)throw 0;d.lastChild.textContent="Wird geladen …";const bl=await (await fetch(u)).blob();await dl.save({filename:u.split("/").pop(),data:bl})}
     catch(x){d.lastChild.textContent="Laden nicht möglich";setTimeout(()=>d.lastChild.textContent=lbl,3000);return}d.lastChild.textContent=lbl;return}
   const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g);return}
-  if(e.target.closest(".lk"))return;const tk=e.target.closest(".thk");if(tk){th=tk.dataset.th;render();$("board").scrollLeft=0;window.scrollTo(0,0);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
-$("board").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const ch=e.target.closest(".colh");if(ch){e.preventDefault();togZu(ch.parentElement.dataset.s);return}}if(e.key==="Enter"&&!e.target.closest(".lk")){const tk=e.target.closest(".thk");if(tk){th=tk.dataset.th;render();return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
+  if(e.target.closest(".lk"))return;const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
+$("board").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const ch=e.target.closest(".colh");if(ch){e.preventDefault();togZu(ch.parentElement.dataset.s);return}}if(e.key==="Enter"&&!e.target.closest(".lk")){const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
 function openDet(r){if(!r)return;const c=colOf(pjName(r),0);const st=ST.find(x=>x.k===stOf(r));$("detT").textContent=r.titel||"Karte";
   $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.thema||r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}" title="Thema › Modul">${esc([String(r.thema||"").trim(),String(r.bereich||"").trim()].filter(Boolean).join(" › "))}</span>`:""}</div>
   <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand</div><p>${esc(r.stand)}</p></div>`:""}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
