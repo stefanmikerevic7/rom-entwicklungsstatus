@@ -82,7 +82,7 @@ h1{font-size:26px;line-height:1.15;color:var(--rom)}
 .lg:not([data-p=""]) i{display:block}
 .lg[data-p=""] i{display:none}
 .lg.on{background:var(--lb,#003463);border-color:var(--lc,#003463);color:var(--lt,#fff);font-weight:700}
-.lg[data-p=""].on{background:#003463;color:#fff}
+.lg[data-p=""].on,.lg[data-p="__ub"].on{background:#003463;color:#fff;border-color:#003463}
 .card h3{font-size:15px;line-height:1.3;color:var(--text)}
 .card p{font-size:13.5px;color:var(--text-2);line-height:1.4}
 .card .nx{font-size:13px;color:var(--accent-text,#00606f);display:flex;gap:6px}
@@ -118,6 +118,19 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .dots i{width:7px;height:7px;border-radius:50%;background:#c7d3de}
 .dots i.on{background:var(--rom)}
 @media(min-width:1500px){.board{overflow-x:visible;flex-wrap:nowrap}.col{flex:1 1 0}}
+.pleg{padding-top:0;margin-top:-4px}.pleg b{flex:none;font-size:13px;color:var(--muted);margin-right:2px}
+.pl{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px 0 4px;border-radius:15px;border:1px solid var(--border);background:#fff;font-size:13px;color:var(--text-2)}
+.pl[data-pp=""]{padding-left:11px}.pl .av{width:22px;height:22px}
+.pl.on{background:#003463;border-color:#003463;color:#fff;font-weight:700}.pl.on .av{box-shadow:0 0 0 2px #fff}
+.thbar{display:flex;align-items:center;gap:12px;padding:0 24px 12px}.thbar b{font-size:16px;color:var(--text)}
+.avs{display:flex;flex:none}.avs .av+.av{margin-left:-3px;box-shadow:0 0 0 2px #fff}
+.who{min-width:0}.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thk h3{font-size:16px}.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;background:var(--line)}.sbar i{display:block;min-width:6px}
+.cnt{font-weight:600;color:var(--text-2)}
+.hw{font-size:12.5px;font-weight:600;color:#8a5508;background:#fdf0d9;border-radius:6px;padding:4px 8px}.hw::before{content:"Hinweis: "}
+.colh{cursor:pointer;user-select:none;border-radius:8px}.colh:hover{background:rgba(255,255,255,.55)}.colh .chev{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.col.zu{flex:0 0 54px!important;min-height:240px;padding:10px 6px}.col.zu .colh{flex-direction:column;align-items:center;gap:10px;padding:6px 0;height:100%}.col.zu .colh .cn{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}.col.zu .colh .n{margin-left:0;padding:1px 6px}.col.zu .colh .chev{transform:rotate(-90deg);order:-1}
+@media(max-width:600px){.pleg{flex-wrap:nowrap;overflow-x:auto}.pl{flex:none}.thbar{padding-inline:16px}}
 @media(max-width:600px){.legend{padding-inline:16px;flex-wrap:nowrap;overflow-x:auto}.lg{flex:none}.head{padding-inline:16px}.board{padding-inline:16px;scroll-padding-left:16px;gap:10px}.col{flex:0 0 calc(100vw - 48px)}.two{grid-template-columns:1fr}.dots{display:flex}.hint{padding-inline:16px}}
 .sbox{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;min-width:230px}.sbox svg{width:17px;height:17px;flex:none;stroke:#5b6f82;fill:none;stroke-width:2;stroke-linecap:round}.sbox input{border:0;outline:0;background:transparent;font-size:15px;color:var(--text);width:100%;min-width:0}.sbox:focus-within{border-color:#0070c0;box-shadow:0 0 0 3px rgba(0,112,192,.15)}.card mark{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}@media(max-width:600px){.sbox{flex:1 1 100%;min-width:0}}@media print{.sbox{display:none}}
 @media print{.board{flex-wrap:wrap;overflow:visible}.tools{display:none}.card{break-inside:avoid}}
@@ -167,6 +180,13 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .det p{margin:0}.det .k{font-size:12px;color:#5b6f82;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .card{cursor:pointer}
 .av svg{display:block}
+.thk .mods{margin:2px 0 6px;font-size:12px;color:var(--text-2);line-height:1.35}
+.frow{display:flex;align-items:flex-start;gap:8px;padding-right:24px}
+.frow .pleg{flex:1;min-width:0}
+.dfil{flex:none;display:flex;align-items:center;gap:6px;margin-top:-4px;padding-bottom:14px;font-size:13px;color:var(--muted)}
+.dfil .sel{min-height:34px;font-size:13px;padding:0 8px}
+#dRange{display:inline-flex;align-items:center;gap:6px}#dRange[hidden]{display:none}
+@media (max-width:760px){.frow{flex-direction:column;padding-right:0}.frow .pleg{width:100%}.dfil{padding:0 16px 12px;margin-top:0;flex-wrap:wrap}}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -221,7 +241,11 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
       <button class="btn primary" id="neuBtn" type="button">+ Neue Karte</button><a class="btn" id="perBtn" hidden target="_blank" rel="noopener">Personen</a><a class="btn primary" id="edBtn" hidden target="_blank" rel="noopener">Bearbeiten und neue Karte</a>
     </div>
   </div>
-  <div class="legend" id="legend" role="group" aria-label="Bereich wählen"></div>
+  <div class="legend" id="legend" role="group" aria-label="Projekte wählen"></div>
+  <div class="legend pleg" id="tLegend" role="group" aria-label="Thema wählen" hidden></div>
+  <div class="frow"><div class="legend pleg" id="pLegend" role="group" aria-label="Person wählen"></div>
+  <div class="dfil" role="group" aria-label="Nach Datum filtern"><label for="dSel">Letzte Änderung</label><select id="dSel" class="sel"><option value="">alle</option><option value="n7">letzte 7 Tage</option><option value="a7">älter als 7 Tage</option><option value="a30">älter als 1 Monat</option><option value="r">Zeitraum …</option></select><span id="dRange" hidden><input type="date" id="dVon" class="sel" aria-label="Geändert ab"> bis <input type="date" id="dBis" class="sel" aria-label="Geändert bis"></span></div></div>
+  <div class="thbar" id="thBar" hidden><button class="btn" id="thBack" type="button">← Überblick</button><b id="thName"></b></div>
   <div class="board" id="board"></div>
   <div class="dots" id="dots"></div>
   <p class="hint">Karte antippen für Details. Bereich wählen, dann rechts "Apps und Unterlagen" öffnen.</p>
@@ -252,7 +276,13 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
     <p>Jede Karte ist ein Vorhaben mit Projekt, Stand, nächstem Schritt und wer dran ist.</p>
     <ol>
       <li>Oben rechts ein Projekt wählen oder alle anzeigen.</li>
-      <li>Jede Spalte ist ein Status. Am Handy seitlich wischen.</li>
+      <li>Jede Spalte ist ein Status. Am Handy seitlich wischen. Spaltenkopf antippen klappt die Spalte auf oder zu, das bleibt gespeichert.</li>
+      <li>Überblick: oben "Überblick" wählen. Je Projekt und Thema eine Hauptkachel mit der Zahl der Karten je Status. Sie steht in der Spalte ihres dringendsten Teils (wartet auf BIM Team, in Arbeit, Prüfung, Planung, pausiert), erledigt erst, wenn alles erledigt ist. Kachel antippen springt in das Projekt und wählt das Thema, "← Überblick" geht zurück.</li>
+      <li>Themen: Ist ein Projekt gewählt, erscheint darunter die Zeile Themen. Themen sind mehrfach wählbar, "Alle Themen" setzt zurück.</li>
+      <li>Aufbau: Projekt, darin Thema, darin Modul. Thema und Modul stehen auf jeder Karte.</li>
+      <li>Mehrfachauswahl: Projekte und Personen per Klick dazu wählen, erneuter Klick wählt ab. "Alle" und "Überblick" gelten einzeln. Die Auswahl bleibt gespeichert.</li>
+      <li>Datum: rechts neben den Personen nach letzter Änderung filtern (letzte 7 Tage, älter als 7 Tage, älter als 1 Monat oder Zeitraum von bis). Kombinierbar mit Projekt und Person. Rotes Datum heißt: offen und seit über 7 Tagen nicht geändert.</li>
+      <li>Personen: die zweite Zeile filtert nach Person, kombinierbar mit Projekt und Überblick, z. B. nur deine eigenen Karten.</li>
       <li>Karte antippen, um sie zu ändern oder zu löschen. Am PC Karten in eine andere Spalte ziehen.</li>
       <li>Rotes Datum: seit mehr als 7 Tagen keine Änderung.</li>
       <li>Passwort ändern: oben rechts auf den Kreis, dann <b>Passwort und Zugänge</b>. Jede Person hat ein eigenes Passwort.</li>
@@ -312,23 +342,40 @@ const ST=[
  {k:"pruefung_team",n:"Prüfung BIM Team",c:"#0070c0"},
  {k:"pruefung_extern",n:"Prüfung extern",c:"#2b78b5"},
  {k:"andere",n:"Wartet auf andere",c:"#c0393f"},
- {k:"mich",n:"Wartet auf Stefan Mikerevic",c:"#d39b1c"},
+ {k:"mich",n:"Wartet auf BIM Team",c:"#d39b1c"},
  {k:"pausiert",n:"Pausiert",c:"#9aabba"},
  {k:"erledigt",n:"Erledigt",c:"#16795f"}];
 const SM=Object.fromEntries(ST.map(s=>[s.k,s]));
 const ALIAS={pruefung:"pruefung_team",uebergeben:"pruefung_extern"};
 const stOf=r=>{const s=ALIAS[r.status]||r.status;return SM[s]?s:"planung"};
-const BER=[[/allgemein/i,"#c0393f","#fbe3e4","#a3313a"],[/revit/i,"#0070c0","#e3eef8","#003463"],[/ifc/i,"#16795f","#dcf3ea","#11624d"],[/pr(ä|ae)sentation|schreiber|video|word/i,"#6a4fa3","#ece6f6","#4d3680"],[/power ?bi|dalux/i,"#d39b1c","#fdf0d9","#8a5508"],[/tools|rechenhilfe/i,"#00707f","#dff1f2","#00606f"]];
+const BER=[[/dalux live/i,"#e0661b","#fde8da","#9a4210"],[/ivion/i,"#b0307a","#f9e1ee","#7f1f57"],[/aufma(ß|ss)/i,"#8a5a2b","#f3e8dc","#5e3c1b"],[/datenmanager/i,"#3f51b5","#e6e9f8","#2c3a8a"],[/lv ?konfigurator/i,"#5f8a1f","#ebf3dc","#425f14"],[/allgemein/i,"#c0393f","#fbe3e4","#a3313a"],[/revit/i,"#0070c0","#e3eef8","#003463"],[/ifc/i,"#16795f","#dcf3ea","#11624d"],[/pr(ä|ae)sentation|schreiber|video|word/i,"#6a4fa3","#ece6f6","#4d3680"],[/power ?bi|dalux/i,"#d39b1c","#fdf0d9","#8a5508"],[/tools|rechenhilfe/i,"#00707f","#dff1f2","#00606f"]];
 const PC=[["#5b6f82","#eef2f6","#2c4357"],["#c4532d","#fbe9e2","#8f3a1d"],["#2b78b5","#e3eef8","#1d5a8a"]];
 const colOf=(p,i)=>{const b=BER.find(x=>x[0].test(p));return b?b.slice(1):PC[i%PC.length]};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 let q="";const qw=()=>q.split(/\s+/).filter(Boolean);
-const hit=r=>{const t=[r.titel,r.stand,r.naechster,r.wer,r.projekt,r.bereich,...(Array.isArray(r.links)?r.links.map(l=>l&&l.t):[])].map(v=>String(v??"").toLowerCase()).join(" ");return qw().every(w=>t.includes(w))};
+const hit=r=>{const t=[r.titel,r.stand,r.naechster,r.wer,r.projekt,r.bereich,r.thema,...(Array.isArray(r.links)?r.links.map(l=>l&&l.t):[])].map(v=>String(v??"").toLowerCase()).join(" ");return qw().every(w=>t.includes(w))};
 const hl=s=>{const e=esc(s),ws=qw().map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return ws.length?e.replace(new RegExp("("+ws.join("|")+")","gi"),"<mark>$1</mark>"):e};
 let rows=[],pj="",col=null,editId=null,ready=false,dragId=null;
-try{pj=localStorage.getItem("romst_pj")||""}catch(e){}
+let PJ=[];try{const v=localStorage.getItem("romst_pj")||"";if(v.startsWith("[")){const a=JSON.parse(v);PJ=Array.isArray(a)?a.filter(x=>typeof x==="string"):[]}else if(v==="__ub")pj=v;else if(v)PJ=[v]}catch(e){PJ=[]}
+const UB="__ub";let ZU=[];try{ZU=JSON.parse(localStorage.getItem("romst_zu")||"[]");if(!Array.isArray(ZU))ZU=[]}catch(e){ZU=[]}
+const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function togZu(s){ZU=ZU.includes(s)?ZU.filter(x=>x!==s):[...ZU,s];try{localStorage.setItem("romst_zu",JSON.stringify(ZU))}catch(x){}render()}
+let th="",fromUb=false,TH=[];try{const v=JSON.parse(localStorage.getItem("romst_th")||"[]");TH=Array.isArray(v)?v.filter(x=>typeof x==="string"):[]}catch(e){TH=[]}
+const saveTh=()=>{try{localStorage.setItem("romst_th",JSON.stringify(TH))}catch(x){}};
+function goTile(k){const i=k.indexOf(" › ");if(i<1)return;pj="";PJ=[k.slice(0,i)];TH=[k.slice(i+3)];fromUb=true;savePj();saveTh();render();$("board").scrollLeft=0;window.scrollTo(0,0)}
+let PP=[];try{const v=localStorage.getItem("romst_pp")||"";if(v.startsWith("[")){const a=JSON.parse(v);PP=Array.isArray(a)?a.filter(x=>typeof x==="string"):[]}else if(v)PP=[v]}catch(e){PP=[]}
+const savePj=()=>{try{localStorage.setItem("romst_pj",pj===UB?UB:JSON.stringify(PJ))}catch(x){}},savePp=()=>{try{localStorage.setItem("romst_pp",JSON.stringify(PP))}catch(x){}};
 const pjName=r=>r.projekt||"Ohne Projekt";
+const wers=r=>String(r&&r.wer||"").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/i).map(s=>s.trim()).filter(Boolean);
+let DF={m:"",v:"",b:""};try{const o=JSON.parse(localStorage.getItem("romst_df")||"{}");if(o&&typeof o==="object")DF={m:String(o.m||""),v:String(o.v||""),b:String(o.b||"")}}catch(e){}
+const DLBL={n7:"letzte 7 Tage geändert",a7:"älter als 7 Tage",a30:"älter als 1 Monat"};
+const dOk=r=>{if(!DF.m)return true;const g=String(r.geaendert||"").slice(0,10);if(DF.m==="r")return (!DF.v||g>=DF.v)&&(!DF.b||(g&&g<=DF.b));const t=Date.parse(g);if(isNaN(t))return DF.m!=="n7";const a=Date.now()-t;return DF.m==="n7"?a<=7*864e5:DF.m==="a7"?a>7*864e5:a>30*864e5};
+const hatP=r=>!PP.length||wers(r).some(n=>PP.includes(pKey(n)));
+const thOf=r=>String(r.thema||"").trim()||"Ohne Thema";
+const tKey=r=>pjName(r)+" › "+thOf(r);
+const PRIO=["mich","arbeit","pruefung_team","pruefung_extern","andere","planung","pausiert","erledigt"];
+const kurz=(s,n)=>s==="mich"?`${n} ${n===1?"wartet":"warten"} auf BIM Team`:s==="andere"?`${n} ${n===1?"wartet":"warten"} auf andere`:`${n} `+({planung:"in Planung",arbeit:"in Arbeit",pruefung_team:"in Prüfung BIM Team",pruefung_extern:"in Prüfung extern",pausiert:"pausiert",erledigt:"erledigt"})[s];
 const fmt=d=>{const p=String(d||"").slice(0,10).split("-");return p.length===3?`${p[2]}.${p[1]}.`:""};
 const alt=d=>{const t=Date.parse(String(d).slice(0,10));return !isNaN(t)&&Date.now()-t>7*864e5};
 const ini=w=>String(w||"?").split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"?";
@@ -337,6 +384,7 @@ const PDEF={stefan:"#0070c0","stefan mikerevic":"#0070c0"};
 const PPAL=["#16795f","#6a4fa3","#c0393f","#00707f","#a15c00","#3d5a80","#8a3b8f","#5c7f1e"];
 const pKey=n=>String(n||"").trim().toLowerCase();
 function pCol(n){const k=pKey(n);if(FARBEN[k])return FARBEN[k];if(PDEF[k])return PDEF[k];if(k.startsWith("stefan"))return PDEF.stefan;if(!k)return "#8a9bb0";let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return PPAL[h%PPAL.length]}
+function avs(names){const w=names.length?names:[""];return`<span class="avs">${w.map(av).join("")}</span>`}
 function av(n){return`<span class="av" style="background:${pCol(n)}">${esc(ini(n))}</span>`}
 
 const safe=u=>{u=String(u||"");return /^(apps|docs|pakete)\/[A-Za-z0-9_.\-]+$/.test(u)||/^https:\/\//.test(u)?u:""};
@@ -367,55 +415,91 @@ const verl=r=>(Array.isArray(r&&r.verlauf)?r.verlauf:[]).filter(v=>v&&typeof v==
 function verlDet(r){const v=verl(r);if(!v.length)return"";return`<details class="verl"><summary>Verlauf (${v.length})</summary><div class="vl">${v.map(x=>{const s=SM[ALIAS[x.status]||x.status];return`<div class="vi"><div class="vh"><b>${esc(fmt(x.d)||"ohne Datum")}</b>${s?`<span style="--c:${s.c}"><i></i>${esc(s.n)}</span>`:""}${x.wer?`<small>${esc(x.wer)}</small>`:""}</div>${x.stand?`<p>${esc(x.stand)}</p>`:""}${x.naechster?`<p class="vn">${esc(x.naechster)}</p>`:""}</div>`}).join("")}</div></details>`}
 function render(){
   const pjs=[...new Set(rows.map(pjName))].sort((a,b)=>a.localeCompare(b,"de"));
-  if(pj&&!pjs.includes(pj))pj="";
+  if(ready&&PJ.some(p=>!pjs.includes(p))){PJ=PJ.filter(p=>pjs.includes(p));savePj()}
   const pcol=Object.fromEntries(pjs.map((p,i)=>[p,colOf(p,i)]));
-  $("legend").innerHTML=`<button class="lg${pj?"":" on"}" type="button" data-p="">Alle</button>`+pjs.map(p=>{const c=pcol[p];return`<button class="lg${p===pj?" on":""}" type="button" data-p="${esc(p)}" style="--lc:${c[0]};--lb:${c[1]};--lt:${c[2]}"><i></i>${esc(p)}</button>`}).join("");
-  $("pjSel").innerHTML=`<option value="">Alle Projekte (${pjs.length})</option>`+pjs.map(p=>`<option value="${esc(p)}"${p===pj?" selected":""}>${esc(p)}</option>`).join("");
+  $("legend").innerHTML=`<button class="lg${pj||PJ.length?"":" on"}" type="button" data-p="" aria-pressed="${!pj&&!PJ.length}">Alle</button><button class="lg${pj===UB?" on":""}" type="button" data-p="${UB}" aria-pressed="${pj===UB}">Überblick</button>`+pjs.map(p=>{const c=pcol[p],on=pj!==UB&&PJ.includes(p);return`<button class="lg${on?" on":""}" type="button" data-p="${esc(p)}" aria-pressed="${on}" title="${on?"Abwählen":"Dazu wählen"}" style="--lc:${c[0]};--lb:${c[1]};--lt:${c[2]}"><i></i>${esc(p)}</button>`}).join("");
+  $("pjSel").innerHTML=`<option value="">Alle Projekte (${pjs.length})</option><option value="${UB}"${pj===UB?" selected":""}>Überblick</option>`+(pj!==UB&&PJ.length>1?`<option value="__mehr" selected disabled>${PJ.length} Projekte gewählt</option>`:"")+pjs.map(p=>`<option value="${esc(p)}"${pj!==UB&&PJ.length===1&&PJ[0]===p?" selected":""}>${esc(p)}</option>`).join("");
   $("pjListe").innerHTML=pjs.map(p=>`<option value="${esc(p)}">`).join("");
-  $("pageTitle").textContent=pj||"Alle Projekte";
-  {const n=pj?rows.filter(r=>pjName(r)===pj).reduce((k,r)=>k+lnk(r).length,0):0;const lg=$("legend");if(pj&&n){const c=pcol[pj];lg.insertAdjacentHTML("beforeend",`<button class="appsBtn" id="appsBtn" type="button" style="--pc:${c[0]}">${ICO_OPEN}Apps und Unterlagen (${n})</button>`)}if($("drawer").classList.contains("on"))fillDrawer()}
-  const vis=rows.filter(r=>q?hit(r):(!pj||pjName(r)===pj));
-  const offen=vis.filter(r=>r.status!=="erledigt").length,mich=vis.filter(r=>r.status==="mich").length;
-  $("sub").textContent=!ready?"Wird geladen …":q?`${vis.length} Treffer für „${q}“ in allen Projekten`:`${offen} offen, ${mich} ${mich===1?"wartet":"warten"} auf Stefan Mikerevic`;
-  $("board").innerHTML=ST.map(s=>{
-    const a=vis.filter(r=>stOf(r)===s.k).sort((x,y)=>String(y.geaendert).localeCompare(String(x.geaendert)));
-    return`<section class="col${s.k==="erledigt"?" done":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
-      <div class="colh"><span class="dot"></span>${s.n}<span class="n">${a.length}</span></div>
-      ${a.map(r=>{const c=pcol[pjName(r)];return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
-        <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub">${esc(r.bereich)}</span>`:""}${kette(r)}</div>
+  const ubm=pj===UB&&!q,tiles=ubm;
+  $("pageTitle").textContent=pj===UB?"Überblick":(PJ.length?PJ.join(" + "):"Alle Projekte")+(TH.length?" › "+TH.join(", "):"");
+  const thAll=[...new Set(rows.filter(r=>PJ.includes(pjName(r))).map(thOf))].sort((a,b)=>a.localeCompare(b,"de"));
+  if(ready&&TH.some(t=>!thAll.includes(t))){TH=TH.filter(t=>thAll.includes(t));saveTh()}
+  const thZ=pj!==UB&&PJ.length>0&&!q;$("tLegend").hidden=!thZ;
+  if(thZ)$("tLegend").innerHTML=`<b>Themen</b><button class="pl${TH.length?"":" on"}" type="button" data-t="" aria-pressed="${!TH.length}">Alle Themen</button>`+thAll.map(t=>`<button class="pl${TH.includes(t)?" on":""}" type="button" data-t="${esc(t)}" aria-pressed="${TH.includes(t)}" title="${TH.includes(t)?"Abwählen":"Dazu wählen"}">${esc(t)}</button>`).join("");
+  {const n=pj!==UB&&PJ.length?rows.filter(r=>PJ.includes(pjName(r))).reduce((k,r)=>k+lnk(r).length,0):0;const lg=$("legend");if(pj!==UB&&PJ.length&&n){const c=pcol[PJ[0]]||PC[0];lg.insertAdjacentHTML("beforeend",`<button class="appsBtn" id="appsBtn" type="button" style="--pc:${c[0]}">${ICO_OPEN}Apps und Unterlagen (${n})</button>`)}if($("drawer").classList.contains("on"))fillDrawer()}
+  const base=rows.filter(r=>q?hit(r):(pj===UB||!PJ.length||PJ.includes(pjName(r)))&&(pj===UB||!PJ.length||!TH.length||TH.includes(thOf(r))));
+  const pm=new Map();base.forEach(r=>wers(r).forEach(n=>{if(!pm.has(pKey(n)))pm.set(pKey(n),n)}));
+  PP.forEach(k=>{if(!pm.has(k))pm.set(k,k)});
+  $("pLegend").innerHTML=`<b>Personen</b><button class="pl${PP.length?"":" on"}" type="button" data-pp="" aria-pressed="${!PP.length}">Alle Personen</button>`+[...pm].sort((a,b)=>a[1].localeCompare(b[1],"de")).map(([k2,n])=>`<button class="pl${PP.includes(k2)?" on":""}" type="button" data-pp="${esc(k2)}" aria-pressed="${PP.includes(k2)}" title="${PP.includes(k2)?"Abwählen":"Dazu wählen"}">${av(n)}${esc(n)}</button>`).join("");
+  $("thBar").hidden=!(fromUb&&pj!==UB&&!q);$("thName").textContent=PJ.join(" + ")+(TH.length?" › "+TH.join(", "):"");
+  const vis=base.filter(r=>hatP(r)&&dOk(r));
+  $("dSel").value=DF.m;$("dRange").hidden=DF.m!=="r";$("dVon").value=DF.v;$("dBis").value=DF.b;
+  const dn=DF.m==="r"?` (geändert ${DF.v?"ab "+fmt(DF.v):""}${DF.v&&DF.b?" ":""}${DF.b?"bis "+fmt(DF.b):""})`:DF.m?` (${DLBL[DF.m]})`:"";
+  const offen=vis.filter(r=>stOf(r)!=="erledigt").length,mich=vis.filter(r=>stOf(r)==="mich").length;
+  const pn=(PP.length?` für ${PP.map(k=>pm.get(k)||k).join(", ")}`:"")+dn;
+  let tl=[];
+  if(tiles){const g=new Map();vis.forEach(r=>{const t=tKey(r);if(!g.has(t))g.set(t,[]);g.get(t).push(r)});
+    tl=[...g].map(([t,a])=>{const cnt={};a.forEach(r=>{const s=stOf(r);cnt[s]=(cnt[s]||0)+1});
+      const all=rows.filter(r=>tKey(r)===t),op=all.filter(r=>stOf(r)!=="erledigt"),pm2=new Map();(op.length?op:all).forEach(r=>wers(r).forEach(n=>{if(!pm2.has(pKey(n)))pm2.set(pKey(n),n)}));
+      const pr=[...new Set(a.map(pjName))];
+      const mo=[...new Set((op.length?op:all).map(r=>String(r.bereich||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"de"));
+      return{t,n:thOf(a[0]),mo,a,cnt,s:PRIO.find(s=>cnt[s]),ps:[...pm2.values()],pr,d:a.map(r=>String(r.geaendert||"")).sort().pop()||""}})}
+  $("sub").textContent=!ready?"Wird geladen …":q?`${vis.length} Treffer für „${q}“ in allen Projekten${pn}`:tiles?`${tl.length} Themen${pn}, ${offen} Karten offen, ${mich} ${mich===1?"wartet":"warten"} auf das BIM Team`:`${offen} offen${pn}, ${mich} ${mich===1?"wartet":"warten"} auf das BIM Team`;
+  const card=(r,s)=>{const c=pcol[pjName(r)];const w=wers(r);return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
+        <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.thema||r.bereich?`<span class="ub" title="Thema › Modul">${esc([String(r.thema||"").trim(),String(r.bereich||"").trim()].filter(Boolean).join(" › "))}</span>`:""}${kette(r)}</div>
         <h3>${hl(r.titel)}</h3>
         ${r.stand?`<p>${hl(r.stand)}</p>`:""}
         ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${hl(r.naechster)}</div>`:""}
+        ${r.hinweis?`<div class="hw" title="Hinweis aus der Regelprüfung">${esc(r.hinweis)}</div>`:""}
         ${lkV(r)}
-        <div class="cf"><span class="who">${av(r.wer)}${esc(r.wer||"offen")}</span><span class="${alt(r.geaendert)&&!["erledigt","pausiert"].includes(s.k)?"alt":""}">${fmt(r.geaendert)}</span></div>
-      </article>`}).join("")||(ready?`<div class="emptyc">Keine Karten</div>`:"")}
-      
+        <div class="cf"><span class="who">${avs(w)}<span class="wn">${esc(w.join(", ")||"offen")}</span></span><span class="${alt(r.geaendert)&&!["erledigt","pausiert"].includes(s.k)?"alt":""}">${fmt(r.geaendert)}</span></div>
+      </article>`};
+  const tile=x=>{const c=pcol[x.pr[0]]||PC[0];return`<article class="card thk" tabindex="0" data-th="${esc(x.t)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
+        <div class="tags">${x.pr.map(p=>{const k3=pcol[p]||PC[0];return`<span class="tag" style="--pc:${k3[0]};--pb:${k3[1]};--pt:${k3[2]}"><i></i>${esc(p)}</span>`}).join("")}<span class="ub">${x.a.length} ${x.a.length===1?"Karte":"Karten"}</span></div>
+        <h3>${esc(x.n)}</h3>${x.mo.length?`<p class="mods" title="Module">${esc(x.mo.slice(0,6).join(", ")+(x.mo.length>6?` und ${x.mo.length-6} weitere`:""))}</p>`:""}
+        <div class="sbar" aria-hidden="true">${PRIO.filter(s=>x.cnt[s]).map(s=>`<i style="background:${SM[s].c};flex:${x.cnt[s]}"></i>`).join("")}</div>
+        <p class="cnt">${PRIO.filter(s=>x.cnt[s]).map(s=>kurz(s,x.cnt[s])).join(", ")}</p>
+        <div class="cf"><span class="who">${avs(x.ps)}<span class="wn">${esc(x.ps.join(", ")||"offen")}</span></span><span>${fmt(x.d)}</span></div>
+      </article>`};
+  $("board").innerHTML=ST.map(s=>{
+    const a=tiles?tl.filter(x=>x.s===s.k).sort((x,y)=>x.n.localeCompare(y.n,"de")||x.t.localeCompare(y.t,"de")):vis.filter(r=>stOf(r)===s.k).sort((x,y)=>String(y.geaendert).localeCompare(String(x.geaendert)));
+    const zu=ZU.includes(s.k);
+    return`<section class="col${s.k==="erledigt"?" done":""}${zu?" zu":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
+      <div class="colh" role="button" tabindex="0" aria-expanded="${!zu}" title="${zu?"Spalte aufklappen":"Spalte zuklappen"}"><span class="dot"></span><span class="cn">${s.n}</span><span class="n">${a.length}</span>${CHEV}</div>
+      ${zu?"":((tiles?a.map(tile):a.map(r=>card(r,s))).join("")||(ready?`<div class="emptyc">${tiles?"Keine Themen":"Keine Karten"}</div>`:""))}
     </section>`}).join("");
   $("dots").innerHTML=ST.map((s,i)=>`<i${i===0?' class="on"':""}></i>`).join("");
 }
 $("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};$("q").onkeydown=e=>{if(e.key==="Escape"){e.target.value="";q="";render()}};
-$("pjSel").onchange=e=>{pj=e.target.value;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
-$("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;pj=b.dataset.p;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
+$("pjSel").onchange=e=>{const v=e.target.value;if(v===UB){pj=UB;PJ=[]}else{pj="";PJ=v?[v]:[]}th="";savePj();render()};
+$("pLegend").onclick=e=>{const b=e.target.closest(".pl");if(!b)return;const k=b.dataset.pp;PP=!k?[]:PP.includes(k)?PP.filter(x=>x!==k):[...PP,k];savePp();render()};
+const saveDf=()=>{try{localStorage.setItem("romst_df",JSON.stringify(DF))}catch(x){}};
+$("dSel").onchange=e=>{DF.m=e.target.value;if(DF.m!=="r"){DF.v="";DF.b=""}saveDf();render()};
+$("dVon").onchange=e=>{DF.v=e.target.value;saveDf();render()};$("dBis").onchange=e=>{DF.b=e.target.value;saveDf();render()};
+$("thBack").onclick=()=>{pj=UB;PJ=[];TH=[];fromUb=false;savePj();saveTh();render()};
+$("tLegend").onclick=e=>{const b=e.target.closest(".pl");if(!b)return;const t=b.dataset.t;TH=!t?[]:TH.includes(t)?TH.filter(x=>x!==t):[...TH,t];saveTh();render()};
+$("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;const v=b.dataset.p;if(!v){pj="";PJ=[];TH=[];fromUb=false;saveTh()}else if(v===UB){pj=UB;PJ=[];TH=[];fromUb=false;saveTh()}else{if(pj===UB)PJ=[];pj="";PJ=PJ.includes(v)?PJ.filter(x=>x!==v):[...PJ,v]}th="";savePj();render()};
 $("board").addEventListener("scroll",()=>{const b=$("board"),w=b.querySelector(".col")?.offsetWidth||1,i=Math.round(b.scrollLeft/(w+10));[...$("dots").children].forEach((d,j)=>d.className=j===i?"on":"")},{passive:true});
 $("fStatus").innerHTML=ST.map(s=>`<option value="${s.k}">${s.n}</option>`).join("");
 function openDlg(r,st){editId=r?r.id:null;$("dlgT").textContent=r?"Karte ändern":"Neue Karte";
-  $("fProjekt").value=r?r.projekt||"":(pj||"");$("fStatus").value=r?stOf(r):(st||"planung");$("fTitel").value=r?r.titel||"":"";
+  $("fProjekt").value=r?r.projekt||"":(PJ.length===1?PJ[0]:"");$("fStatus").value=r?stOf(r):(st||"planung");$("fTitel").value=r?r.titel||"":"";
   $("fStand").value=r?r.stand||"":"";$("fNaechster").value=r?r.naechster||"":"";$("fWer").value=r?r.wer||"":"";
   $("fDel").hidden=!r;$("fMsg").hidden=true;$("fOk").disabled=!col;if(!col){$("fMsg").textContent="Ändern ist in dieser Ansicht nicht möglich.";$("fMsg").hidden=false}
   $("dlg").showModal()}
+$("board").addEventListener("click",e=>{const ch=e.target.closest(".colh");if(ch){e.stopImmediatePropagation();togZu(ch.parentElement.dataset.s)}},true);
 $("board").onclick=async e=>{const d=e.target.closest("[data-dl]");if(d){e.preventDefault();const u=d.dataset.dl;const lbl=d.lastChild.textContent;
     try{const dl=null;if(!dl)throw 0;d.lastChild.textContent="Wird geladen …";const bl=await (await fetch(u)).blob();await dl.save({filename:u.split("/").pop(),data:bl})}
     catch(x){d.lastChild.textContent="Laden nicht möglich";setTimeout(()=>d.lastChild.textContent=lbl,3000);return}d.lastChild.textContent=lbl;return}
   const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g);return}
-  if(e.target.closest(".lk"))return;const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
-$("board").onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest(".lk")){const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
+  if(e.target.closest(".lk"))return;const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))};
+$("board").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const ch=e.target.closest(".colh");if(ch){e.preventDefault();togZu(ch.parentElement.dataset.s);return}}if(e.key==="Enter"&&!e.target.closest(".lk")){const tk=e.target.closest(".thk");if(tk){goTile(tk.dataset.th);return}const c=e.target.closest(".card");if(c)openDet(rows.find(r=>r.id===c.dataset.id))}};
 function openDet(r){if(!r)return;const c=colOf(pjName(r),0);const st=ST.find(x=>x.k===stOf(r));$("detT").textContent=r.titel||"Karte";
-  $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}">${esc(r.bereich)}</span>`:""}</div>
+  $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.thema||r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}" title="Thema › Modul">${esc([String(r.thema||"").trim(),String(r.bereich||"").trim()].filter(Boolean).join(" › "))}</span>`:""}</div>
   <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand</div><p>${esc(r.stand)}</p></div>`:""}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
-  <div><div class="k">Wer ist dran</div><p class="who">${av(r.wer)}${esc(r.wer||"offen")}</p></div><div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${depsDet(r)}${verlDet(r)}${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
+  <div><div class="k">Wer ist dran</div><p class="who">${avs(wers(r))}${esc(wers(r).join(", ")||"offen")}</p></div>${r.thema?`<div><div class="k">Thema</div><p>${esc(r.thema)}</p></div>`:""}${r.bereich?`<div><div class="k">Modul</div><p>${esc(r.bereich)}</p></div>`:""}<div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${depsDet(r)}${verlDet(r)}${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
 $("detX").onclick=()=>$("det").close();$("detB").onclick=e=>{const o=e.target.closest("[data-go]");if(o){const x=byId(o.dataset.go);if(x){$("det").close();openDet(x)}return}const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
-function fillDrawer(){const c=pj?colOf(pj,0):["#003463"];$("drawer").style.setProperty("--pc",c[0]);$("drT").textContent="Apps und Unterlagen: "+(pj||"Alle");
-  const it=rows.filter(r=>(!pj||pjName(r)===pj)&&lnk(r).length).sort((a,b)=>String(b.geaendert).localeCompare(String(a.geaendert)));
+function fillDrawer(){const c=PJ.length?colOf(PJ[0],0):["#003463"];$("drawer").style.setProperty("--pc",c[0]);$("drT").textContent="Apps und Unterlagen: "+(PJ.length?PJ.join(" + "):"Alle");
+  const it=rows.filter(r=>(!PJ.length||PJ.includes(pjName(r)))&&lnk(r).length).sort((a,b)=>String(b.geaendert).localeCompare(String(a.geaendert)));
   $("drL").innerHTML=it.map(r=>`<div class="it"><b>${esc(r.titel)}</b><small>${esc(r.bereich?r.bereich+", ":"")}Stand ${esc(fmt(r.geaendert))}</small>${lkV(r)}</div>`).join("")||"<p>Keine Apps hinterlegt.</p>"}
 $("legend").addEventListener("click",e=>{if(e.target.closest("#appsBtn")){e.stopPropagation();fillDrawer();$("drawer").classList.add("on")}},true);
 $("drX").onclick=()=>$("drawer").classList.remove("on");$("drL").onclick=e=>{const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
