@@ -509,9 +509,19 @@ function fillDrawer(){const c=PJ.length?colOf(PJ[0],0):["#003463"];$("drawer").s
 $("legend").addEventListener("click",e=>{if(e.target.closest("#appsBtn")){e.stopPropagation();fillDrawer();$("drawer").classList.add("on")}},true);
 $("drX").onclick=()=>$("drawer").classList.remove("on");$("drL").onclick=e=>{const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
 async function fetchBox(path){const r=await fetch(path+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw "nf";try{return await RC.decrypt(priv,await r.json())}catch(e){throw "key"}}
-function toBlob(d){if(d.html!=null)return new Blob([d.html],{type:"text/html"});const b=Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0));return new Blob([b],{type:d.mime||"application/octet-stream"})}
-async function getFile(path,el){if(!priv)return;const old=el.innerHTML;el.textContent="…";try{const d=await fetchBox(path);const a=document.createElement("a");a.href=URL.createObjectURL(toBlob(d));a.download=d.file||(d.name+".html");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-  catch(x){alert(x==="key"?"Datei ist mit einem alten Passwort verschlüsselt.":"Datei nicht gefunden.")}finally{el.innerHTML=old}}
+// Große Dateien liegen in mehreren verschlüsselten Teilen (über 90 MB passt nicht in eine Datei auf GitHub).
+// Die Hauptdatei nennt die Teile und die Prüfsumme; erst wenn alle Teile da sind und die Prüfsumme stimmt, gibt es die Datei.
+const TEILRE=/^apps\/[A-Za-z0-9_\-\/]+\.enc\.json$/;
+async function teileLaden(d,info){if(!Array.isArray(d.teile))return d;const st=[];let n=0;
+  for(let i=0;i<d.teile.length;i++){const t=d.teile[i];if(typeof t!=="string"||!TEILRE.test(t)||t.includes(".."))throw "teil";if(info)info("Teil "+(i+1)+" von "+d.teile.length+" wird geladen …");
+    const x=await fetchBox(t);if(x.ganz!==d.file||x.nr!==i+1)throw "teil";const u=Uint8Array.from(atob(x.b64),c=>c.charCodeAt(0));st.push(u);n+=u.length}
+  const b=new Uint8Array(n);let o=0;for(const u of st){b.set(u,o);o+=u.length}
+  if(d.groesse!=null&&n!==d.groesse)throw "teil";
+  if(d.sha256){const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",b))].map(x=>x.toString(16).padStart(2,"0")).join("");if(h!==d.sha256)throw "teil"}
+  return {...d,teile:undefined,bytes:b}}
+function toBlob(d){if(d.bytes)return new Blob([d.bytes],{type:d.mime||"application/octet-stream"});if(d.html!=null)return new Blob([d.html],{type:"text/html"});const b=Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0));return new Blob([b],{type:d.mime||"application/octet-stream"})}
+async function getFile(path,el){if(!priv)return;const old=el.innerHTML;el.textContent="…";try{const d=await teileLaden(await fetchBox(path),t=>el.textContent=t);const a=document.createElement("a");a.href=URL.createObjectURL(toBlob(d));a.download=d.file||(d.name+".html");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+  catch(x){alert(x==="key"?"Datei ist mit einem alten Passwort verschlüsselt.":x==="teil"?"Datei unvollständig oder beschädigt. Bitte später erneut laden.":"Datei nicht gefunden.")}finally{el.innerHTML=old}}
 $("board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("drag");try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(x){}});
 $("board").addEventListener("dragend",e=>{dragId=null;document.querySelectorAll(".drag,.over").forEach(x=>x.classList.remove("drag","over"))});
 $("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(!c||!dragId)return;e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")});
@@ -547,6 +557,7 @@ const APP=(()=>{const m=decodeURIComponent(location.hash).match(/^#app=(apps\/[A
 async function openApp(){$("sub").textContent="App wird geladen und entschlüsselt …";const r=await fetch(APP+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok){$("sub").textContent="App nicht gefunden.";return}
   let d;try{d=await RC.decrypt(priv,await r.json())}catch(e){$("sub").textContent="App ist mit einem alten Passwort verschlüsselt und muss neu hochgeladen werden.";return}
   if(d.html!=null){document.open();document.write(d.html);document.close();return}
+  try{d=await teileLaden(d,t=>$("sub").textContent=t)}catch(e){$("sub").textContent=e==="key"?"Datei ist mit einem alten Passwort verschlüsselt.":"Datei unvollständig oder beschädigt. Bitte Seite neu laden.";return}
   const bl=d.mime==="text/markdown"?new Blob([atob(d.b64)],{type:"text/plain;charset=utf-8"}):toBlob(d);if(d.mime==="text/markdown"){const t=new TextDecoder().decode(Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0)));document.open();document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(d.file||d.name)+"</title><pre style='white-space:pre-wrap;font:15px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px'>"+esc(t)+"</pre>");document.close();return}
   const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=d.file||d.name||"datei";document.body.appendChild(a);a.click();$("sub").textContent="Download gestartet: "+(d.file||d.name)+". Falls nichts passiert, Seite neu laden.";setTimeout(()=>a.remove(),4000)}
 async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const box=await r.json();let d;try{d=await RC.decrypt(priv,box)}catch(e){throw "key"}
