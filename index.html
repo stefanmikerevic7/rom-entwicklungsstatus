@@ -352,7 +352,7 @@ const ST=[
 const SM=Object.fromEntries(ST.map(s=>[s.k,s]));
 const ALIAS={pruefung:"pruefung_team",uebergeben:"pruefung_extern"};
 const stOf=r=>{const s=ALIAS[r.status]||r.status;return SM[s]?s:"planung"};
-const BER=[[/rom.?dalux|dalux live/i,"#e0661b","#fde8da","#9a4210"],[/ivion/i,"#b0307a","#f9e1ee","#7f1f57"],[/aufma(ß|ss)/i,"#8a5a2b","#f3e8dc","#5e3c1b"],[/datenmanager/i,"#3f51b5","#e6e9f8","#2c3a8a"],[/lv ?konfigurator/i,"#5f8a1f","#ebf3dc","#425f14"],[/allgemein/i,"#c0393f","#fbe3e4","#a3313a"],[/revit/i,"#0070c0","#e3eef8","#003463"],[/ifc/i,"#16795f","#dcf3ea","#11624d"],[/pr(ä|ae)sentation|schreiber|video|word/i,"#6a4fa3","#ece6f6","#4d3680"],[/power ?bi|dalux/i,"#d39b1c","#fdf0d9","#8a5508"],[/tools|rechenhilfe/i,"#00707f","#dff1f2","#00606f"]];
+const BER=[[/rom.?dalux|dalux live/i,"#e0661b","#fde8da","#9a4210"],[/ivion/i,"#b0307a","#f9e1ee","#7f1f57"],[/aufma(ß|ss)/i,"#8a5a2b","#f3e8dc","#5e3c1b"],[/datenmanager/i,"#3f51b5","#e6e9f8","#2c3a8a"],[/lv ?konfigurator/i,"#5f8a1f","#ebf3dc","#425f14"],[/vf.?portal/i,"#546e7a","#e8eef1","#37474f"],[/allgemein/i,"#c0393f","#fbe3e4","#a3313a"],[/revit/i,"#0070c0","#e3eef8","#003463"],[/ifc/i,"#16795f","#dcf3ea","#11624d"],[/pr(ä|ae)sentation|schreiber|video|word/i,"#6a4fa3","#ece6f6","#4d3680"],[/power ?bi|dalux/i,"#d39b1c","#fdf0d9","#8a5508"],[/tools|rechenhilfe/i,"#00707f","#dff1f2","#00606f"]];
 const PC=[["#5b6f82","#eef2f6","#2c4357"],["#c4532d","#fbe9e2","#8f3a1d"],["#2b78b5","#e3eef8","#1d5a8a"]];
 const colOf=(p,i)=>{const b=BER.find(x=>x[0].test(p));return b?b.slice(1):PC[i%PC.length]};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
