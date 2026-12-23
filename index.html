@@ -228,7 +228,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 <!-- ===== ROM KOPFZEILE HTML ENDE ===== -->
 <div class="login" id="login" hidden><form class="lbox" id="lForm" method="post" action="#" autocomplete="on">
   <svg width="84" height="32" style="color:#003463"><use href="#rom-logo"/></svg>
-  <h2>ROM Entwicklungsstatus</h2><p>Bitte Passwort eingeben.</p>
+  <h2>ROM Entwicklungsstatus</h2><p>Bitte dein persönliches Passwort eingeben. Einen Namen brauchst du nicht, das Passwort erkennt dich.</p>
   <input type="text" name="username" autocomplete="username" value="rom-entwicklungsstatus" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
   <input type="password" id="lPw" name="password" autocomplete="current-password" aria-label="Passwort" placeholder="Passwort" required>
   <label class="keep"><input type="checkbox" id="lKeep" checked> Auf diesem Gerät merken</label>
@@ -330,8 +330,13 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
         <h3>Speichern</h3>
         <p class="n" style="margin:0" id="zgOffen"></p>
         <textarea id="zgOut" readonly aria-label="Neue Schlüsseldatei"></textarea>
-        <div class="row"><button class="btn primary" id="zgGh" type="button">Kopieren und GitHub öffnen</button><button class="btn" id="zgCp" type="button">Nur kopieren</button></div>
-        <p class="n" style="margin:0">Auf GitHub ins Textfeld klicken, alles markieren (Strg+A), einfügen (Strg+V), dann oben rechts <b>Commit changes</b> und nochmal <b>Commit changes</b>. Nach etwa einer Minute gilt die Änderung. Ohne GitHub Zugang den kopierten Text an Stefan schicken. Er enthält kein Passwort.</p>
+        <div class="row"><a class="btn primary" id="zgGh" href="https://github.com/stefanmikerevic7/rom-entwicklungsstatus/edit/main/keys.json" target="_blank" rel="noopener">Kopieren und GitHub öffnen</a><button class="btn" id="zgCp" type="button">Nur kopieren</button></div>
+        <p class="n" style="margin:0"><b>Wichtig:</b> Die Änderung ist erst gespeichert, wenn sie auf GitHub übernommen ist. Bis dahin gilt für alle der alte Stand.</p>
+        <p class="n" style="margin:0">1. <b>Kopieren und GitHub öffnen</b> antippen.</p>
+        <p class="n" style="margin:0">2. Auf GitHub ins Textfeld tippen und den ganzen alten Text ersetzen: am PC Strg+A, dann Strg+V. Am Handy lange ins Feld tippen, <b>Alles auswählen</b>, dann <b>Einfügen</b>.</p>
+        <p class="n" style="margin:0">3. Oben rechts <b>Commit changes</b> und im Fenster nochmal <b>Commit changes</b>.</p>
+        <p class="n" style="margin:0">4. Nach etwa 10 Minuten gilt die Änderung. Erst dann mit dem neuen Passwort anmelden.</p>
+        <p class="n" style="margin:0">Ohne GitHub Zugang den kopierten Text an Stefan schicken. Er enthält kein Passwort.</p>
       </div>
     </div>
   </div>
@@ -568,7 +573,7 @@ $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn
     if($("lKeep").checked)await idbSet(priv);$("lPw").value="";$("login").hidden=true;await load()}
   catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":String(x&&x.message)==="pub"?"Die Schlüsseldatei passt nicht zum Schlüssel. Bitte Stefan Bescheid geben.":"Passwort stimmt nicht.");priv=null}
   finally{const b=$("lBtn");if(b){b.disabled=false;b.textContent="Öffnen"}}};
-{const GH="https://github.com/stefanmikerevic7/rom-entwicklungsstatus/edit/main/keys.json",NM=/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\-]{1,29}$/;
+{const NM=/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\-]{1,29}$/;
   let zk=null,zd=null,zme="",zn=0,zbusy=false;
   const zrun=f=>async e=>{if(e)e.preventDefault();if(zbusy||!zk)return;zbusy=true;$("zgMain").style.opacity=".6";try{await f(e)}finally{zbusy=false;$("zgMain").style.opacity=""}};
   const gen=(n,g)=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint32Array(n));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%g===g-1&&i<n-1)s+="."});return s};
@@ -598,7 +603,7 @@ $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn
     if(zbusy)return;try{const n=b.dataset.rm;zd=RC.removeUser(zd,n);zchanged("Zugang "+n+" entfernt. Jetzt unten speichern.")}catch(x){zmsg("Der letzte Zugang kann nicht entfernt werden.")}};
   const zcopy=async p=>{try{await (p||navigator.clipboard.writeText($("zgOut").value));return true}catch(x){$("zgOut").select();zmsg("Kopieren nicht möglich. Bitte markierten Text von Hand kopieren.");return false}};
   $("zgCp").onclick=async()=>{if(await zcopy())$("zgOffen").textContent="Kopiert. Jetzt auf GitHub einfügen oder an Stefan schicken."};
-  $("zgGh").onclick=async()=>{let p;try{p=navigator.clipboard.writeText($("zgOut").value)}catch(x){p=Promise.reject(x)}window.open(GH,"_blank","noopener");if(await zcopy(p))$("zgOffen").textContent="Kopiert. GitHub ist geöffnet: alles markieren, einfügen, Commit changes."};
+  $("zgGh").onclick=async()=>{let p;try{p=navigator.clipboard.writeText($("zgOut").value)}catch(x){p=Promise.reject(x)}if(await zcopy(p))$("zgOffen").textContent="Kopiert. GitHub ist geöffnet: alles markieren, einfügen, Commit changes."};
 }
 $("logoutBtn").onclick=async()=>{await idbSet(null);priv=null;rows=[];ready=false;render();$("acct").hidden=true;showLogin("Abgemeldet.")};
 (async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){if(e==="key")return relog();priv=null;showLogin("Daten konnten nicht geladen werden.")}})();
